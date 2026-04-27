@@ -1,1249 +1,1139 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>四渡赤水 · 毛主席的得意之笔</title>
-<style>
-* { margin: 0; padding: 0; box-sizing: border-box; }
-body {
-  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-  background: #1a1a2e;
-  color: #e0d6c8;
-  overflow: hidden;
-  touch-action: none;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>四渡赤水·合成大战略</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0d120b;
+      --panel: #151b12;
+      --panel-2: #1f2719;
+      --gold: #ffd36a;
+      --red: #d73a31;
+      --red-2: #8f201d;
+      --ink: #f5ebd0;
+      --muted: #a9b08f;
+      --line: rgba(255, 211, 106, .22);
+      --ok: #8fd25f;
+      --danger: #ff6a55;
+    }
 
-/* ===== 主界面 ===== */
-#app { display: flex; flex-direction: column; height: 100vh; }
+    * { box-sizing: border-box; }
 
-/* 顶部信息栏 */
-#top-bar {
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 8px 12px; background: #16213e; border-bottom: 2px solid #e94560;
-  font-size: 13px; flex-shrink: 0; z-index: 10;
-}
-#top-bar .level-info { font-weight: bold; color: #ffd700; }
-#top-bar .turn-info { color: #00d2ff; }
-#top-bar .risk-info { color: #ff6b6b; }
-#stars { color: #ffd700; font-size: 16px; }
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(215,58,49,.18), transparent 24rem),
+        radial-gradient(circle at 80% 18%, rgba(255,211,106,.1), transparent 20rem),
+        linear-gradient(135deg, rgba(88,102,54,.12) 0 18%, transparent 18% 30%, rgba(78,92,47,.1) 30% 45%, transparent 45% 100%),
+        var(--bg);
+      color: var(--ink);
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      touch-action: manipulation;
+    }
 
-/* 地图区域 */
-#map-area {
-  flex: 1; position: relative; overflow: hidden;
-  background: #2d2418;
-}
-#gameCanvas {
-  width: 100%; height: 100%; display: block;
-  cursor: crosshair;
-}
+    body {
+      display: flex;
+      justify-content: center;
+      padding: max(12px, env(safe-area-inset-top)) 10px max(14px, env(safe-area-inset-bottom));
+    }
 
-/* 底部操作区 */
-#bottom-bar {
-  padding: 8px 12px; background: #16213e; border-top: 2px solid #e94560;
-  flex-shrink: 0; z-index: 10;
-}
-#intelligence {
-  font-size: 13px; color: #a8d8ea;
-  padding: 6px 8px; background: #1a1a3e; border-radius: 6px;
-  margin-bottom: 8px; min-height: 36px;
-  border-left: 3px solid #ffd700;
-}
-#action-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
-.btn {
-  padding: 8px 14px; border: none; border-radius: 8px;
-  font-size: 13px; font-weight: bold; cursor: pointer;
-  transition: all 0.2s;
-}
-.btn:active { transform: scale(0.95); }
-.btn-confirm {
-  flex: 1; background: #e94560; color: white;
-  font-size: 15px; padding: 10px;
-}
-.btn-confirm:disabled { background: #555; cursor: not-allowed; }
-.btn-action {
-  background: #0f3460; color: #a8d8ea; border: 1px solid #0f3460;
-}
-.btn-action:disabled { background: #222; color: #555; }
-.btn-retry {
-  background: #ffd700; color: #1a1a2e; flex: 1; padding: 10px;
-}
+    .app {
+      width: min(100%, 520px);
+      min-height: calc(100vh - 24px);
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 10px;
+    }
 
-/* 首页 */
-#home-screen {
-  position: absolute; inset: 0; background: #1a1a2e;
-  display: flex; flex-direction: column; align-items: center;
-  justify-content: center; z-index: 100;
-  padding: 20px;
-}
-#home-screen h1 {
-  font-size: 28px; color: #ffd700; margin-bottom: 8px;
-  text-shadow: 0 0 20px rgba(255,215,0,0.5);
-}
-#home-screen .subtitle {
-  font-size: 14px; color: #a8d8ea; margin-bottom: 30px; text-align: center;
-}
-#home-screen .level-list { width: 100%; max-width: 360px; }
-.level-card {
-  background: #16213e; border: 2px solid #0f3460; border-radius: 12px;
-  padding: 16px; margin-bottom: 12px; cursor: pointer;
-  transition: all 0.3s;
-}
-.level-card:active { border-color: #ffd700; transform: scale(0.98); }
-.level-card.locked { opacity: 0.4; pointer-events: none; }
-.level-card h3 { color: #ffd700; font-size: 16px; margin-bottom: 4px; }
-.level-card p { color: #a8d8ea; font-size: 12px; }
-.level-card .stars { color: #ffd700; }
+    .topbar, .arsenal, .controls {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(31,39,25,.94), rgba(14,18,11,.94));
+      box-shadow: 0 12px 35px rgba(0,0,0,.38);
+      border-radius: 8px;
+    }
 
-/* 弹窗 */
-.modal-overlay {
-  position: fixed; inset: 0; background: rgba(0,0,0,0.8);
-  display: none; align-items: center; justify-content: center;
-  z-index: 200; padding: 20px;
-}
-.modal-overlay.active { display: flex; }
-.modal {
-  background: #16213e; border: 2px solid #ffd700; border-radius: 16px;
-  padding: 24px; max-width: 400px; width: 100%;
-  max-height: 80vh; overflow-y: auto; text-align: center;
-}
-.modal h2 { color: #ffd700; margin-bottom: 12px; font-size: 20px; }
-.modal p { color: #a8d8ea; font-size: 14px; line-height: 1.6; margin-bottom: 8px; }
-.modal .stars { font-size: 28px; margin: 12px 0; }
-.modal .history-card {
-  background: #1a1a3e; border-radius: 8px; padding: 12px;
-  margin: 12px 0; border-left: 3px solid #e94560;
-  text-align: left; font-size: 13px; line-height: 1.6;
-}
-.achieve-list { text-align: left; }
-.achieve-item {
-  display: flex; align-items: center; gap: 8px;
-  padding: 8px; background: #1a1a3e; border-radius: 8px;
-  margin-bottom: 6px; font-size: 13px;
-}
-.achieve-item.unlocked { border-left: 3px solid #ffd700; }
-.achieve-item.locked { opacity: 0.4; }
-.achieve-icon { font-size: 20px; }
+    .topbar {
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
 
-/* 提示动画 */
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-5px); }
-  75% { transform: translateX(5px); }
-}
-.shake { animation: shake 0.3s ease 3; }
+    .title {
+      min-width: 0;
+    }
 
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
-}
-.pulse { animation: pulse 1s ease infinite; }
+    .title h1 {
+      margin: 0;
+      font-size: clamp(18px, 4.6vw, 25px);
+      line-height: 1.15;
+      letter-spacing: 0;
+      color: var(--gold);
+    }
 
-/* 渡河动画 */
-@keyframes waterWave {
-  0% { transform: translateY(0) scale(1); opacity: 0.8; }
-  100% { transform: translateY(-20px) scale(1.5); opacity: 0; }
-}
-</style>
+    .title p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(48px, auto));
+      gap: 6px;
+      text-align: center;
+    }
+
+    .stat {
+      padding: 6px 7px;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 6px;
+      background: rgba(0,0,0,.22);
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.1;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 2px;
+      color: #fff2bd;
+      font-size: 16px;
+      line-height: 1.1;
+    }
+
+    .arsenal {
+      padding: 8px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .next {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .token-preview {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 2px solid rgba(255,211,106,.7);
+      background: radial-gradient(circle at 35% 26%, #ff8176, #b92421 62%, #6d1513);
+      box-shadow: inset -5px -7px 10px rgba(0,0,0,.35), 0 0 18px rgba(215,58,49,.25);
+      font-size: 22px;
+    }
+
+    .next-copy {
+      min-width: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .next-copy strong {
+      display: block;
+      color: var(--ink);
+      font-size: 14px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .mini-row {
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    button {
+      min-height: 38px;
+      border: 1px solid rgba(255,211,106,.35);
+      border-radius: 7px;
+      background: linear-gradient(180deg, #423419, #211909);
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    button:active { transform: translateY(1px); }
+    button.primary {
+      background: linear-gradient(180deg, #e04c3e, #8f201d);
+      color: #fff8df;
+      border-color: rgba(255,255,255,.25);
+    }
+
+    .stage {
+      position: relative;
+      aspect-ratio: 420 / 640;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(255,211,106,.25);
+      background: #10170f;
+      box-shadow: 0 18px 45px rgba(0,0,0,.45);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    .hint {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      min-height: 34px;
+      padding: 8px 10px;
+      border: 1px solid rgba(255,211,106,.22);
+      border-radius: 7px;
+      background: rgba(7,10,7,.74);
+      color: #efe3bd;
+      font-size: 12px;
+      line-height: 1.35;
+      pointer-events: none;
+      backdrop-filter: blur(8px);
+    }
+
+    .controls {
+      padding: 9px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(0,0,0,.66);
+    }
+
+    .modal.open { display: flex; }
+
+    .dialog {
+      width: min(100%, 460px);
+      border-radius: 8px;
+      border: 1px solid rgba(255,211,106,.38);
+      background:
+        linear-gradient(135deg, rgba(91,105,58,.16) 0 20%, transparent 20% 40%, rgba(91,105,58,.11) 40% 64%, transparent 64%),
+        linear-gradient(180deg, #242b1a, #11150e);
+      box-shadow: 0 28px 70px rgba(0,0,0,.65);
+      padding: 18px;
+    }
+
+    .dialog h2 {
+      margin: 0 0 8px;
+      color: var(--gold);
+      font-size: 22px;
+      letter-spacing: 0;
+    }
+
+    .dialog p {
+      margin: 8px 0;
+      color: #e9ddbd;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 12px 0;
+    }
+
+    .badge {
+      padding: 5px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,211,106,.25);
+      color: #ffe5a0;
+      background: rgba(0,0,0,.24);
+      font-size: 12px;
+    }
+
+    .dialog-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 420px) {
+      body { padding-left: 7px; padding-right: 7px; }
+      .topbar { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(3, 1fr); }
+      .arsenal { grid-template-columns: 1fr; }
+      .mini-row { justify-content: stretch; }
+      .mini-row button { flex: 1; }
+      .controls { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
 </head>
 <body>
-<div id="app">
-  <!-- 首页 -->
-  <div id="home-screen">
-    <h1>🗺️ 四渡赤水</h1>
-    <p class="subtitle">毛主席的得意之笔 · 轻策略游戏</p>
-    <div class="level-list" id="levelList"></div>
-    <div style="margin-top:20px;">
-      <button class="btn btn-action" id="achieveBtn" style="font-size:12px;">🏆 成就系统</button>
-    </div>
-  </div>
+  <main class="app">
+    <section class="topbar" aria-label="战局信息">
+      <div class="title">
+        <h1 id="levelName">四渡赤水·合成大战略</h1>
+        <p id="objective">点击战场投放棋子，合成更高级红军棋子。</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>回合</span><strong id="roundText">0</strong></div>
+        <div class="stat"><span>风险</span><strong id="riskText">0</strong></div>
+        <div class="stat"><span>关卡</span><strong id="levelText">1/4</strong></div>
+      </div>
+    </section>
 
-  <!-- 游戏主界面 -->
-  <div id="game-screen" style="display:none; flex-direction:column; height:100vh;">
-    <div id="top-bar">
-      <span class="level-info" id="levelName">第一关</span>
-      <span class="turn-info" id="turnInfo">回合 1/4</span>
-      <span class="risk-info" id="riskInfo">⚠️ 0%</span>
-      <span id="stars"></span>
-    </div>
-    <div id="map-area">
+    <section class="arsenal" aria-label="下一枚棋子">
+      <div class="next">
+        <div class="token-preview" id="nextIcon">🚩</div>
+        <div class="next-copy">
+          <strong id="nextName">红① 先锋斥候</strong>
+          <span id="nextTip">点击或触摸战场上方，棋子会从该位置落下。</span>
+        </div>
+      </div>
+      <div class="mini-row">
+        <button id="pauseBtn" type="button">暂停</button>
+        <button id="shareBtn" type="button">提示</button>
+      </div>
+    </section>
+
+    <section class="stage" aria-label="游戏战场">
       <canvas id="gameCanvas"></canvas>
-    </div>
-    <div id="bottom-bar">
-      <div id="intelligence">拖动鼠标或手指在地图上画线，规划红军行军路线。</div>
-      <div id="action-buttons">
-        <button class="btn btn-action" id="btnSpecial" style="display:none;"></button>
-        <button class="btn btn-action" id="btnWait" style="display:none;">等待</button>
-        <button class="btn btn-confirm" id="btnConfirm" disabled>确认行军</button>
+      <div class="hint" id="hintText">目标：将指定红军棋子送到渡口区域。相同棋子碰撞会合成升级。</div>
+    </section>
+
+    <nav class="controls" aria-label="操作">
+      <button class="primary" id="dropCenterBtn" type="button">中路投放</button>
+      <button id="restartBtn" type="button">重开本关</button>
+      <button id="saveBtn" type="button">保存战局</button>
+      <button id="clearBtn" type="button">清除存档</button>
+    </nav>
+  </main>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="dialog">
+      <h2 id="modalTitle">战报</h2>
+      <p id="modalBody"></p>
+      <div class="badge-row" id="modalBadges"></div>
+      <p id="modalHistory"></p>
+      <div class="dialog-actions">
+        <button id="modalSecondary" type="button">留在本关</button>
+        <button class="primary" id="modalPrimary" type="button">继续</button>
       </div>
     </div>
   </div>
-</div>
 
-<!-- 结果弹窗 -->
-<div class="modal-overlay" id="resultModal">
-  <div class="modal">
-    <h2 id="resultTitle"></h2>
-    <div class="stars" id="resultStars"></div>
-    <p id="resultMsg"></p>
-    <div class="history-card" id="historyCard"></div>
-    <div class="achieve-list" id="resultAchieves"></div>
-    <button class="btn btn-confirm" id="btnNext" style="margin-top:12px;">下一关</button>
-    <button class="btn btn-retry" id="btnRetry" style="margin-top:8px; display:none;">重新挑战</button>
-  </div>
-</div>
+  <script>
+  (() => {
+    "use strict";
 
-<!-- 成就弹窗 -->
-<div class="modal-overlay" id="achieveModal">
-  <div class="modal">
-    <h2>🏆 成就系统</h2>
-    <div class="achieve-list" id="allAchieves"></div>
-    <button class="btn btn-confirm" id="btnCloseAchieve" style="margin-top:12px;">关闭</button>
-  </div>
-</div>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const levelNameEl = document.getElementById("levelName");
+    const objectiveEl = document.getElementById("objective");
+    const roundText = document.getElementById("roundText");
+    const riskText = document.getElementById("riskText");
+    const levelText = document.getElementById("levelText");
+    const nextIcon = document.getElementById("nextIcon");
+    const nextName = document.getElementById("nextName");
+    const nextTip = document.getElementById("nextTip");
+    const hintText = document.getElementById("hintText");
+    const modal = document.getElementById("modal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
+    const modalBadges = document.getElementById("modalBadges");
+    const modalHistory = document.getElementById("modalHistory");
+    const modalPrimary = document.getElementById("modalPrimary");
+    const modalSecondary = document.getElementById("modalSecondary");
 
-<script>
-// ============================================================
-// 游戏数据
-// ============================================================
-const CANVAS_W = 400, CANVAS_H = 700;
-const RIVER_X = 200;
+    const STORAGE_KEY = "situduchishui.merge.strategy.v1";
+    const GAME_W = 420;
+    const GAME_H = 640;
+    const TOP_LINE = 92;
+    const FLOOR_PAD = 20;
+    const GRAVITY = 0.34;
+    const FRICTION = 0.992;
+    const BOUNCE = 0.46;
 
-// 关卡数据
-const LEVELS = [
-  {
-    id: 1, title: "一渡赤水 · 教学关",
-    desc: "从土城出发，经元厚渡西渡赤水",
-    maxTurns: 4,
-    startNode: { x: 80, y: 580 },
-    targetNode: { x: 320, y: 120 },
-    crossing: { x: RIVER_X, y: 300, name: "元厚渡" },
-    enemies: [{ id: "A", x: 300, y: 500, radius: 40, speed: 8, name: "敌军A" }],
-    blockadeLines: [{ x: RIVER_X - 30, y: 0, width: 60, height: 280, label: "封锁线" }],
-    obstacles: [{ x: 20, y: 0, w: 60, h: 200, label: "山脉", color: "#5a4a3a" }],
-    specialAction: null,
-    specialActionLabel: null,
-    intel: [
-      "敌军从右侧追击，沿赤水河东岸向北移动。",
-      "元厚渡是唯一渡口，务必经过渡口才能渡河。",
-      "敌军移动缓慢，注意观察动向。"
-    ],
-    winMsg: "成功一渡赤水，摆脱了敌军围堵！",
-    loseMsg: [
-      "未经过元厚渡就试图强渡赤水！",
-      "被敌军追上，陷入包围！",
-      "回合数用完，未能成功渡河。"
-    ],
-    history: {
-      title: "一渡赤水 · 避敌锋芒",
-      date: "1935年1月28日",
-      content: '土城战役失利后，中央红军被迫西渡赤水河，进入川南地区。中共中央在叙永石厢子召开"鸡鸣三省"会议，决定暂时放弃北渡长江计划，向云南扎西方向转移。'
-    },
-    achievements: ["初渡赤水"],
-    parTurns: 3, maxRisk: 30
-  },
-  {
-    id: 2, title: "二渡赤水 · 回马枪",
-    desc: "佯动古蔺引敌，回师黔北打遵义",
-    maxTurns: 5,
-    startNode: { x: 320, y: 580 },
-    targetNode: { x: 80, y: 200 },
-    crossing: { x: RIVER_X, y: 350, name: "太平渡" },
-    decoyPoint: { x: 300, y: 520, name: "古蔺佯动" },
-    enemies: [
-      { id: "A", x: 100, y: 180, radius: 35, speed: 6, name: "敌军A", target: true },
-      { id: "B", x: 280, y: 480, radius: 35, speed: 8, name: "敌军B" },
-      { id: "C", x: 300, y: 450, radius: 30, speed: 10, name: "敌军C", decoyTarget: true }
-    ],
-    blockadeLines: [
-      { x: RIVER_X - 20, y: 0, width: 40, height: 320, label: "封锁线" }
-    ],
-    obstacles: [],
-    specialAction: "decoy",
-    specialActionLabel: "分兵佯动",
-    intel: [
-      "先触发佯动点，引开敌军C，再从太平渡回渡赤水。",
-      "敌军C靠近佯动点，容易被牵制。",
-      "未触发佯动直接强攻，会进入敌军夹击！"
-    ],
-    winMsg: "佯动成功！回渡赤水，重占遵义！",
-    loseMsg: [
-      "主力进入敌军夹击区域！",
-      "未触发佯动就强攻，损失惨重！",
-      "回合数用完！"
-    ],
-    history: {
-      title: "二渡赤水 · 攻敌不备",
-      date: "1935年2月18-21日",
-      content: '中央红军在扎西集结后，毛泽东果断建议打回贵州。红军从太平渡、二郎滩二渡赤水，回师黔北，全歼和击溃敌军两个师又八个团，取得了长征以来最大一次胜利。'
-    },
-    achievements: ["回马枪"],
-    parTurns: 4, maxRisk: 40
-  },
-  {
-    id: 3, title: "三渡赤水 · 调敌入川",
-    desc: "大张旗鼓再入川，诱敌北移后暗度陈仓",
-    maxTurns: 6,
-    startNode: { x: 120, y: 400 },
-    targetNode: { x: 100, y: 150 },
-    crossing: { x: RIVER_X, y: 280, name: "茅台渡" },
-    decoyPoint: { x: 320, y: 120, name: "川南假目标" },
-    enemies: [
-      { id: "A", x: 100, y: 160, radius: 35, speed: 7, name: "敌军A", targetGuard: true },
-      { id: "B", x: 300, y: 300, radius: 30, speed: 8, name: "敌军B" },
-      { id: "C", x: 250, y: 150, radius: 30, speed: 6, name: "敌军C" }
-    ],
-    blockadeLines: [
-      { x: RIVER_X - 25, y: 0, width: 50, height: 250, label: "封锁线" }
-    ],
-    obstacles: [],
-    specialAction: "wait",
-    specialActionLabel: "等待一回合",
-    intel: [
-      "必须先向川南假目标移动，制造诱敌假象。",
-      "诱敌值达到阈值后，敌军A会离开关键区域。",
-      "等待可以诱使敌军移动，但过早等待会影响评分。"
-    ],
-    winMsg: "调虎离山成功！三渡赤水完成！",
-    loseMsg: [
-      "未调走敌军A就进入目标区域！",
-      "封锁线已完全闭合！",
-      "回合数用完！"
-    ],
-    history: {
-      title: "三渡赤水 · 调敌入川",
-      date: "1935年3月16-17日",
-      content: '红军遵义大捷后，蒋介石飞抵重庆亲自指挥。毛泽东率红军由茅台地区三渡赤水，大张旗鼓作出北渡长江姿态。蒋介石急调国军进川南围堵，红军成功调动了敌军主力。'
-    },
-    achievements: ["调虎离山"],
-    parTurns: 4, maxRisk: 40
-  },
-  {
-    id: 4, title: "四渡赤水 · 突出重围",
-    desc: "四渡乌江佯攻贵阳威逼昆明，彻底摆脱追兵",
-    maxTurns: 7,
-    startNode: { x: 320, y: 550 },
-    targetNode: { x: 60, y: 100 },
-    crossing: { x: RIVER_X, y: 320, name: "二郎滩" },
-    crossing2: { x: RIVER_X + 10, y: 250, name: "太平渡" },
-    enemies: [
-      { id: "A", x: 280, y: 500, radius: 35, speed: 10, name: "敌军A" },
-      { id: "B", x: 200, y: 280, radius: 35, speed: 7, name: "敌军B" },
-      { id: "C", x: 150, y: 180, radius: 30, speed: 8, name: "敌军C" },
-      { id: "D", x: 100, y: 120, radius: 30, speed: 6, name: "敌军D" }
-    ],
-    blockadeLines: [
-      { x: RIVER_X - 20, y: 0, width: 40, height: 300, label: "封锁线" },
-      { x: RIVER_X - 30, y: 300, width: 60, height: 40, label: "渡口封锁" }
-    ],
-    obstacles: [],
-    specialAction: "surge",
-    specialActionLabel: "急行军",
-    intel: [
-      "先向北侧移动吸引敌军，再选择二郎滩或太平渡渡河。",
-      "急行军可以加快速度但会增加风险。",
-      "四渡赤水后沿山道绕开合围区，最终突围！"
-    ],
-    winMsg: "四渡赤水成功！彻底摆脱敌军追堵！",
-    loseMsg: [
-      "被敌军合围，无路可逃！",
-      "封锁线完全闭合！",
-      "风险值过高，行军失败！",
-      "回合数用完！"
-    ],
-    history: {
-      title: "四渡赤水 · 突出重围",
-      date: "1935年3月21日起",
-      content: '成功迷惑敌军后，红军秘密四渡赤水、重回贵州。随后南渡乌江、佯攻贵阳、威逼昆明，最终于5月9日巧渡金沙江，彻底摆脱了几十万敌军的围追堵截。这是毛泽东军事指挥的得意之作。'
-    },
-    achievements: ["突出重围"],
-    parTurns: 5, maxRisk: 50
-  }
-];
+    const piecesInfo = [
+      null,
+      { icon: "🚩", name: "红① 先锋斥候", radius: 18, color: "#c92c28" },
+      { icon: "🏃", name: "红② 轻装行军", radius: 22, color: "#d83a31" },
+      { icon: "⚔️", name: "红③ 精锐步兵", radius: 26, color: "#e24a38" },
+      { icon: "🛡️", name: "红④ 防御阵地", radius: 31, color: "#c73b27" },
+      { icon: "🐎", name: "红⑤ 骑兵突袭", radius: 36, color: "#b93025" },
+      { icon: "🔥", name: "红⑥ 炮兵支援", radius: 42, color: "#a82722" },
+      { icon: "📻", name: "红⑦ 通信指挥", radius: 48, color: "#98211f" },
+      { icon: "🏴", name: "红⑧ 主力渡河", radius: 55, color: "#821b1a" },
+      { icon: "⭐", name: "红⑨ 总指挥部", radius: 63, color: "#b88622" }
+    ];
 
-// 成就定义
-const ALL_ACHIEVES = [
-  { id: "初渡赤水", icon: "🌊", desc: "完成第一关", unlockFn: (s) => s.leveled[0] >= 1 },
-  { id: "回马枪", icon: "🐎", desc: "第二关触发佯动后胜利", unlockFn: (s) => s.leveled[1] >= 1 },
-  { id: "调虎离山", icon: "🐅", desc: "第三关成功等待并诱敌", unlockFn: (s) => s.leveled[2] >= 1 },
-  { id: "突出重围", icon: "💪", desc: "完成第四关", unlockFn: (s) => s.leveled[3] >= 1 },
-  { id: "神机妙算", icon: "⭐", desc: "任意关卡三星通关", unlockFn: (s) => s.leveled.some(s => s >= 3) },
-  { id: "零风险行军", icon: "👻", desc: "单关风险值0%", unlockFn: (s) => s.zeroRisk },
-  { id: "极速转移", icon: "⚡", desc: "以少于推荐回合完成", unlockFn: (s) => s.fastMove }
-];
-
-// 游戏状态
-let state = {
-  currentLevel: 0,
-  turn: 1,
-  risk: 0,
-  path: [],
-  isDrawing: false,
-  enemies: [],
-  blockadeLines: [],
-  decoyTriggered: false,
-  enemyAtDecoy: 0,
-  inducement: 0,
-  waitTurns: 0,
-  isWaiting: false,
-  surgeUsed: false,
-  leveled: [0, 0, 0, 0], // 每关星级
-  totalAchieves: new Set(),
-  zeroRisk: false,
-  fastMove: false
-};
-
-// 加载存档
-function loadSave() {
-  try {
-    const d = JSON.parse(localStorage.getItem('situdchishui_save'));
-    if (d) {
-      state.leveled = d.leveled || [0, 0, 0, 0];
-      state.totalAchieves = new Set(d.achieves || []);
-      state.zeroRisk = d.zeroRisk || false;
-      state.fastMove = d.fastMove || false;
-    }
-  } catch(e) {}
-}
-function saveGame() {
-  try {
-    localStorage.setItem('situdchishui_save', JSON.stringify({
-      leveled: state.leveled,
-      achieves: [...state.totalAchieves],
-      zeroRisk: state.zeroRisk,
-      fastMove: state.fastMove
-    }));
-  } catch(e) {}
-}
-
-// Canvas 初始化
-const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
-let scaleX = 1, scaleY = 1;
-
-function resizeCanvas() {
-  const area = document.getElementById('map-area');
-  canvas.width = area.clientWidth;
-  canvas.height = area.clientHeight;
-  scaleX = CANVAS_W / canvas.width;
-  scaleY = CANVAS_H / canvas.height;
-  draw();
-}
-window.addEventListener('resize', resizeCanvas);
-
-// 坐标转换
-function toGame(cx, cy) {
-  return { x: cx * scaleX, y: cy * scaleY };
-}
-
-// 绘制函数
-function draw() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.save();
-  ctx.scale(scaleX, scaleY);
-
-  const lvl = LEVELS[state.currentLevel];
-
-  // 背景：宣纸色
-  ctx.fillStyle = '#3d3020';
-  ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
-
-  // 纹理效果
-  ctx.fillStyle = 'rgba(255,255,255,0.02)';
-  for (let i = 0; i < 100; i++) {
-    ctx.fillRect(Math.random() * CANVAS_W, Math.random() * CANVAS_H, 2, 1);
-  }
-
-  // 山脉
-  lvl.obstacles.forEach(o => {
-    ctx.fillStyle = o.color || '#5a4a3a';
-    ctx.fillRect(o.x, o.y, o.w, o.h);
-    ctx.fillStyle = '#e0d6c8';
-    ctx.font = '12px sans-serif';
-    ctx.fillText(o.label, o.x + 4, o.y + 16);
-  });
-
-  // 山脉图标（简易三角形）
-  ctx.fillStyle = '#4a3a2a';
-  for (let i = 0; i < 5; i++) {
-    const mx = 50 + i * 70, my = 50;
-    ctx.beginPath();
-    ctx.moveTo(mx, my);
-    ctx.lineTo(mx + 20, my + 30);
-    ctx.lineTo(mx - 20, my + 30);
-    ctx.closePath();
-    ctx.fill();
-  }
-
-  // 赤水河
-  ctx.strokeStyle = '#1a5276';
-  ctx.lineWidth = 12;
-  ctx.setLineDash([]);
-  ctx.beginPath();
-  const river = getRiverPath(lvl);
-  ctx.moveTo(river[0].x, river[0].y);
-  for (let i = 1; i < river.length; i++) {
-    ctx.lineTo(river[i].x, river[i].y);
-  }
-  ctx.stroke();
-
-  // 赤水河标签
-  ctx.fillStyle = '#2980b9';
-  ctx.font = 'bold 14px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('赤 水 河', river[Math.floor(river.length / 2)].x + 30, river[Math.floor(river.length / 2)].y);
-  ctx.textAlign = 'left';
-
-  // 渡口
-  drawCrossing(lvl.crossing, '渡');
-  if (lvl.crossing2) drawCrossing(lvl.crossing2, '渡');
-
-  // 佯动点
-  if (lvl.decoyPoint) {
-    ctx.fillStyle = state.decoyTriggered ? '#ffd700' : '#8e44ad';
-    ctx.beginPath();
-    ctx.arc(lvl.decoyPoint.x, lvl.decoyPoint.y, 14, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold 11px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(lvl.decoyPoint.name, lvl.decoyPoint.x, lvl.decoyPoint.y + 4);
-    ctx.fillText(state.decoyTriggered ? '✓' : '?', lvl.decoyPoint.x, lvl.decoyPoint.y - 18);
-    ctx.textAlign = 'left';
-  }
-
-  // 敌军警戒圈
-  state.enemies.forEach(e => {
-    // 警戒圈
-    ctx.strokeStyle = e.target ? 'rgba(231,76,60,0.3)' : 'rgba(142,68,173,0.3)';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([4, 4]);
-    ctx.beginPath();
-    ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // 敌军
-    ctx.fillStyle = e.decoyTarget ? '#8e44ad' : '#e74c3c';
-    ctx.beginPath();
-    ctx.arc(e.x, e.y, 12, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold 10px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(e.name, e.x, e.y + 4);
-    ctx.textAlign = 'left';
-  });
-
-  // 封锁线
-  lvl.blockadeLines.forEach(b => {
-    ctx.fillStyle = 'rgba(231,76,60,0.15)';
-    ctx.fillRect(b.x, b.y, b.width, b.height);
-    ctx.strokeStyle = '#e74c3c';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([6, 3]);
-    ctx.strokeRect(b.x, b.y, b.width, b.height);
-    ctx.setLineDash([]);
-    ctx.fillStyle = '#e74c3c';
-    ctx.font = '10px sans-serif';
-    ctx.fillText(b.label, b.x + b.width / 2 - 15, b.y + b.height / 2 + 4);
-  });
-
-  // 起点
-  const sn = lvl.startNode;
-  ctx.fillStyle = '#f39c12';
-  ctx.beginPath();
-  ctx.arc(sn.x, sn.y, 10, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#fff';
-  ctx.font = 'bold 9px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('起点', sn.x, sn.y + 3);
-  ctx.textAlign = 'left';
-
-  // 目标点
-  const tn = lvl.targetNode;
-  ctx.fillStyle = '#27ae60';
-  ctx.beginPath();
-  ctx.arc(tn.x, tn.y, 12, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#fff';
-  ctx.font = 'bold 10px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('目标', tn.x, tn.y + 4);
-  ctx.textAlign = 'left';
-
-  // 玩家行军队列（当前位置）
-  const playerPos = getPlayerPos();
-  drawPlayer(playerPos.x, playerPos.y);
-
-  // 已走过的路线
-  if (state.path.length > 1) {
-    ctx.strokeStyle = '#e94560';
-    ctx.lineWidth = 3;
-    ctx.setLineDash([]);
-    ctx.beginPath();
-    ctx.moveTo(state.path[0].x, state.path[0].y);
-    for (let i = 1; i < state.path.length; i++) {
-      ctx.lineTo(state.path[i].x, state.path[i].y);
-    }
-    ctx.stroke();
-  }
-
-  // 正在绘制的路线
-  if (state.isDrawing && state.drawPoint) {
-    const dp = toGame(state.drawPoint.x || 0, state.drawPoint.y || 0);
-    ctx.strokeStyle = '#ffd700';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([5, 3]);
-    ctx.beginPath();
-    ctx.moveTo(state.path.length > 0 ? state.path[state.path.length - 1] : lvl.startNode);
-    const last = state.path.length > 0 ? state.path[state.path.length - 1] : lvl.startNode;
-    ctx.lineTo(last.x, last.y);
-    ctx.lineTo(dp.x, dp.y);
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
-
-  // 佯动虚线
-  if (state.decoyTriggered) {
-    ctx.strokeStyle = 'rgba(255,215,0,0.5)';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([3, 3]);
-    ctx.beginPath();
-    ctx.moveTo(lvl.decoyPoint.x, lvl.decoyPoint.y);
-    ctx.lineTo(lvl.decoyPoint.x + 30, lvl.decoyPoint.y - 30);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = 'rgba(255,215,0,0.7)';
-    ctx.font = '10px sans-serif';
-    ctx.fillText('佯动队', lvl.decoyPoint.x + 35, lvl.decoyPoint.y - 30);
-  }
-
-  ctx.restore();
-}
-
-function drawPlayer(x, y) {
-  // 红色五角星
-  ctx.fillStyle = '#e74c3c';
-  ctx.beginPath();
-  const r = 14;
-  for (let i = 0; i < 5; i++) {
-    const angle = (i * 4 * Math.PI) / 5 - Math.PI / 2;
-    const px = x + r * Math.cos(angle);
-    const py = y + r * Math.sin(angle);
-    if (i === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  }
-  ctx.closePath();
-  ctx.fill();
-  ctx.strokeStyle = '#c0392b';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  // 光圈
-  ctx.strokeStyle = 'rgba(231,76,60,0.4)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(x, y, r + 4 + Math.sin(Date.now() / 300) * 2, 0, Math.PI * 2);
-  ctx.stroke();
-}
-
-function drawCrossing(c, label) {
-  ctx.fillStyle = '#f39c12';
-  ctx.beginPath();
-  ctx.arc(c.x, c.y, 16, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#1a1a2e';
-  ctx.font = 'bold 11px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(label, c.x, c.y + 4);
-  ctx.fillText(c.name, c.x, c.y + 30);
-  ctx.textAlign = 'left';
-
-  // 水波
-  const t = Date.now() / 500;
-  for (let i = 0; i < 3; i++) {
-    ctx.strokeStyle = `rgba(41,128,185,${0.3 - i * 0.1})`;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(c.x, c.y, 20 + i * 6 + Math.sin(t + i) * 3, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-}
-
-function getRiverPath(lvl) {
-  // 根据关卡调整河道
-  const cx = RIVER_X;
-  return [
-    { x: cx - 20, y: 0 },
-    { x: cx, y: 150 },
-    { x: cx + 15, y: 300 },
-    { x: cx - 10, y: 450 },
-    { x: cx + 10, y: CANVAS_H }
-  ];
-}
-
-function getPlayerPos() {
-  const lvl = LEVELS[state.currentLevel];
-  if (state.path.length > 0) {
-    return state.path[state.path.length - 1];
-  }
-  return { ...lvl.startNode };
-}
-
-function isNear(node, px, py, threshold) {
-  const dx = node.x - px, dy = node.y - py;
-  return Math.sqrt(dx * dx + dy * dy) < threshold;
-}
-
-function checkPathRisk(path) {
-  let risk = 0;
-  const lvl = LEVELS[state.currentLevel];
-
-  path.forEach(p => {
-    state.enemies.forEach(e => {
-      const dx = p.x - e.x, dy = p.y - e.y;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < e.radius) risk += 15;
-      if (dist < e.radius * 0.5) risk += 10;
-    });
-  });
-
-  // 检查是否穿越封锁线
-  lvl.blockadeLines.forEach(b => {
-    path.forEach(p => {
-      if (p.x > b.x && p.x < b.x + b.width && p.y > b.y && p.y < b.y + b.height) {
-        risk += 20;
+    const levels = [
+      {
+        name: "第一关 一渡赤水",
+        objective: "目标：合成红⑤ 骑兵突袭，并送到元厚渡口。",
+        target: 5,
+        targetZone: "元厚渡口",
+        maxDrop: 3,
+        riskLimit: 100,
+        enemy: 1,
+        ports: [{ id: "元厚渡口", x: 320, y: 502, r: 54, need: 5, type: "port" }],
+        feints: [],
+        history: "1935年1月，中央红军从元厚、土城一带一渡赤水，主动跳出不利战场，为随后机动作战争取空间。"
+      },
+      {
+        name: "第二关 二渡赤水·回马枪",
+        objective: "目标：先让红⑦ 通信指挥抵达佯动点，再夺取太平渡。",
+        target: 7,
+        targetZone: "太平渡口",
+        maxDrop: 4,
+        riskLimit: 115,
+        enemy: 2,
+        ports: [{ id: "太平渡口", x: 98, y: 493, r: 50, need: 7, type: "port" }],
+        feints: [{ id: "娄山佯动点", x: 305, y: 368, r: 38, need: 7, type: "feint" }],
+        history: "二渡赤水后，红军回师黔北，重占遵义。佯动与通信协同让敌军判断失准，形成局部主动。"
+      },
+      {
+        name: "第三关 三渡赤水·调敌入川",
+        objective: "目标：在高风险围追中合成红⑧ 主力渡河，抵达茅台渡口。",
+        target: 8,
+        targetZone: "茅台渡口",
+        maxDrop: 4,
+        riskLimit: 125,
+        enemy: 3,
+        ports: [{ id: "茅台渡口", x: 332, y: 466, r: 48, need: 8, type: "port" }],
+        feints: [{ id: "古蔺牵制点", x: 94, y: 382, r: 34, need: 6, type: "feint" }],
+        history: "三渡赤水以机动牵引敌军西进北调，红军用运动战改变敌我态势，持续寻找战略转机。"
+      },
+      {
+        name: "第四关 四渡赤水·突出重围",
+        objective: "目标：合成红⑨ 总指挥部，穿过赤水河完成突围。",
+        target: 9,
+        targetZone: "二郎滩渡口",
+        maxDrop: 5,
+        riskLimit: 140,
+        enemy: 4,
+        ports: [{ id: "二郎滩渡口", x: 212, y: 502, r: 52, need: 9, type: "port" }],
+        feints: [
+          { id: "金沙牵制点", x: 83, y: 356, r: 32, need: 7, type: "feint" },
+          { id: "扎西指挥点", x: 333, y: 330, r: 32, need: 8, type: "feint" }
+        ],
+        history: "四渡赤水是长征中的经典机动作战。红军在川黔滇边连续转兵，最终跳出重兵围堵，掌握战略主动。"
       }
-    });
-  });
+    ];
 
-  return Math.min(risk, 100);
-}
+    let state = {
+      levelIndex: 0,
+      round: 0,
+      risk: 0,
+      nextLevel: 1,
+      pieces: [],
+      particles: [],
+      completedFeints: {},
+      paused: false,
+      over: false,
+      won: false,
+      hint: ""
+    };
 
-function checkWin(path) {
-  const lvl = LEVELS[state.currentLevel];
-  const last = path[path.length - 1];
+    let idSeq = 1;
+    let lastT = performance.now();
+    let scale = 1;
+    let dpr = 1;
 
-  // 检查是否到达目标
-  const dx = last.x - lvl.targetNode.x;
-  const dy = last.y - lvl.targetNode.y;
-  if (Math.sqrt(dx * dx + dy * dy) < 30) {
-    return true;
-  }
-  return false;
-}
+    function currentLevel() {
+      return levels[state.levelIndex];
+    }
 
-function checkLose(path) {
-  const lvl = LEVELS[state.currentLevel];
-  const last = path[path.length - 1];
+    function rand(min, max) {
+      return min + Math.random() * (max - min);
+    }
 
-  // 检查是否被敌军追上
-  for (const e of state.enemies) {
-    const dx = last.x - e.x, dy = last.y - e.y;
-    if (Math.sqrt(dx * dx + dy * dy) < 20) return true;
-  }
+    function clamp(v, min, max) {
+      return Math.max(min, Math.min(max, v));
+    }
 
-  // 未经过渡口检查（第一关特殊）
-  if (state.currentLevel === 0) {
-    const crossing = lvl.crossing;
-    let crossed = false;
-    for (let i = 1; i < path.length; i++) {
-      const prev = path[i - 1], curr = path[i];
-      const prevSide = prev.x < crossing.x, currSide = curr.x >= crossing.x;
-      if (prevSide !== currSide && isNear(crossing, curr.x, curr.y, 50)) {
-        crossed = true;
+    function chooseNext() {
+      const lvl = currentLevel();
+      const cap = Math.min(lvl.maxDrop, Math.max(2, 2 + Math.floor(state.round / 18)));
+      const roll = Math.random();
+      if (roll < 0.58) return 1;
+      if (roll < 0.82) return Math.min(2, cap);
+      if (roll < 0.95) return Math.min(3, cap);
+      return Math.min(cap, 4);
+    }
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      scale = rect.width / GAME_W;
+    }
+
+    function toGamePoint(evt) {
+      const rect = canvas.getBoundingClientRect();
+      const point = evt.touches ? evt.touches[0] : evt;
+      return {
+        x: (point.clientX - rect.left) / scale,
+        y: (point.clientY - rect.top) / scale
+      };
+    }
+
+    function newGame(levelIndex = state.levelIndex) {
+      const storedBest = getBestLevel();
+      state = {
+        levelIndex,
+        round: 0,
+        risk: 0,
+        nextLevel: 1,
+        pieces: [],
+        particles: [],
+        completedFeints: {},
+        paused: false,
+        over: false,
+        won: false,
+        hint: "点击战场投放棋子。两个相同棋子碰撞后会合成更高级单位。"
+      };
+      state.nextLevel = chooseNext();
+      if (storedBest < levelIndex) setBestLevel(levelIndex);
+      idSeq = 1;
+      updateUi();
+      saveGame();
+    }
+
+    function getBestLevel() {
+      const raw = localStorage.getItem(STORAGE_KEY + ".best");
+      return raw ? clamp(parseInt(raw, 10) || 0, 0, levels.length - 1) : 0;
+    }
+
+    function setBestLevel(levelIndex) {
+      localStorage.setItem(STORAGE_KEY + ".best", String(levelIndex));
+    }
+
+    function dropPiece(x) {
+      if (state.paused || state.over || state.won || modal.classList.contains("open")) return;
+      const info = piecesInfo[state.nextLevel];
+      const px = clamp(x, info.radius + 8, GAME_W - info.radius - 8);
+      state.pieces.push({
+        id: idSeq++,
+        level: state.nextLevel,
+        x: px,
+        y: 34,
+        vx: rand(-.8, .8),
+        vy: rand(-.4, .6),
+        r: info.radius,
+        spin: rand(-.05, .05),
+        touched: 0,
+        merged: false
+      });
+      state.round += 1;
+      state.risk += 1 + currentLevel().enemy;
+      state.nextLevel = chooseNext();
+      state.hint = "观察渡口光圈：目标棋子进入后会触发战术效果。";
+      updateUi();
+    }
+
+    function updatePhysics(dt) {
+      const steps = Math.max(1, Math.min(3, Math.ceil(dt / 16)));
+      for (let s = 0; s < steps; s++) {
+        for (const p of state.pieces) {
+          p.vy += GRAVITY;
+          p.vx *= FRICTION;
+          p.vy *= .998;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.touched = Math.max(0, p.touched - 1);
+
+          if (p.x - p.r < 0) {
+            p.x = p.r;
+            p.vx = Math.abs(p.vx) * BOUNCE;
+          }
+          if (p.x + p.r > GAME_W) {
+            p.x = GAME_W - p.r;
+            p.vx = -Math.abs(p.vx) * BOUNCE;
+          }
+          if (p.y + p.r > GAME_H - FLOOR_PAD) {
+            p.y = GAME_H - FLOOR_PAD - p.r;
+            p.vy = -Math.abs(p.vy) * BOUNCE;
+            p.vx *= .965;
+            if (Math.abs(p.vy) < .8) p.vy = 0;
+          }
+        }
+        resolveCollisions();
       }
-    }
-    if (!crossed && checkWin(path)) {
-      // 到达目标但未经过渡口
-      return true;
-    }
-  }
-
-  // 检查佯动关卡
-  if (lvl.specialAction === 'decoy' && !state.decoyTriggered) {
-    const last2 = path[path.length - 1];
-    const dx2 = last2.x - lvl.targetNode.x;
-    const dy2 = last2.y - lvl.targetNode.y;
-    if (Math.sqrt(dx2 * dx2 + dy2 * dy2) < 30) {
-      return true; // 没触发佯动就冲目标
-    }
-  }
-
-  // 检查诱敌关卡
-  if (lvl.specialAction === 'wait') {
-    if (state.inducement < 3 && state.enemyAtDecoy < 2) {
-      const last3 = path[path.length - 1];
-      const dx3 = last3.x - lvl.targetNode.x;
-      const dy3 = last3.y - lvl.targetNode.y;
-      if (Math.sqrt(dx3 * dx3 + dy3 * dy3) < 30) {
-        return true; // 未调走敌军就进目标
-      }
-    }
-  }
-
-  return false;
-}
-
-// 敌军AI
-function enemyAI() {
-  const lvl = LEVELS[state.currentLevel];
-  const playerPos = getPlayerPos();
-
-  state.enemies.forEach(e => {
-    let targetX = playerPos.x;
-    let targetY = playerPos.y;
-
-    // 如果敌军是佯动目标，转向佯动点
-    if (e.decoyTarget && state.decoyTriggered && state.enemyAtDecoy < 2) {
-      targetX = lvl.decoyPoint.x + 10;
-      targetY = lvl.decoyPoint.y;
+      updateZones();
+      updateParticles();
+      checkGameOver();
     }
 
-    // 如果敌军守卫目标点且诱敌值已足够，移开
-    if (e.targetGuard && state.inducement >= 3 && state.enemyAtDecoy >= 2) {
-      targetX = e.x + 60; // 北移
-      targetY = e.y - 40;
-    }
+    function resolveCollisions() {
+      const mergePairs = [];
+      for (let i = 0; i < state.pieces.length; i++) {
+        const a = state.pieces[i];
+        for (let j = i + 1; j < state.pieces.length; j++) {
+          const b = state.pieces[j];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const dist = Math.hypot(dx, dy) || .001;
+          const minDist = a.r + b.r;
+          if (dist >= minDist) continue;
 
-    const dx = targetX - e.x;
-    const dy = targetY - e.y;
-    const dist = Math.sqrt(dx * dx + dy * dy);
+          const nx = dx / dist;
+          const ny = dy / dist;
+          const overlap = minDist - dist;
+          a.x -= nx * overlap * .5;
+          a.y -= ny * overlap * .5;
+          b.x += nx * overlap * .5;
+          b.y += ny * overlap * .5;
 
-    if (dist > 10) {
-      e.x += (dx / dist) * e.speed;
-      e.y += (dy / dist) * e.speed;
-    }
-  });
-}
+          const tx = -ny;
+          const ty = nx;
+          const vaN = a.vx * nx + a.vy * ny;
+          const vbN = b.vx * nx + b.vy * ny;
+          const vaT = a.vx * tx + a.vy * ty;
+          const vbT = b.vx * tx + b.vy * ty;
+          a.vx = (vbN * BOUNCE) * nx + vaT * tx;
+          a.vy = (vbN * BOUNCE) * ny + vaT * ty;
+          b.vx = (vaN * BOUNCE) * nx + vbT * tx;
+          b.vy = (vaN * BOUNCE) * ny + vbT * ty;
+          a.touched = b.touched = 8;
 
-// 判定玩家路线是否经过渡河点
-function checkCrossing(path) {
-  const lvl = LEVELS[state.currentLevel];
-  const crossings = [lvl.crossing, lvl.crossing2].filter(Boolean);
-
-  for (let i = 1; i < path.length; i++) {
-    const prev = path[i - 1], curr = path[i];
-    for (const c of crossings) {
-      const prevSide = prev.x < c.x, currSide = curr.x >= c.x;
-      if (prevSide !== currSide) {
-        if (isNear(c, curr.x, curr.y, 60)) return true;
-      }
-    }
-  }
-  return false;
-}
-
-function checkDecoy(path) {
-  const lvl = LEVELS[state.currentLevel];
-  if (!lvl.decoyPoint) return false;
-  for (const p of path) {
-    if (isNear(lvl.decoyPoint, p.x, p.y, 50)) return true;
-  }
-  return false;
-}
-
-function checkInducement(path) {
-  const lvl = LEVELS[state.currentLevel];
-  if (!lvl.decoyPoint) return false;
-  for (let i = 1; i < path.length; i++) {
-    const p = path[i];
-    if (isNear(lvl.decoyPoint, p.x, p.y, 80)) return true;
-  }
-  return false;
-}
-
-// 提交回合
-function submitTurn() {
-  const lvl = LEVELS[state.currentLevel];
-  const path = [...state.path];
-
-  if (path.length < 2) return;
-
-  // 检查特殊动作
-  if (state.isWaiting) {
-    state.waitTurns++;
-    state.isWaiting = false;
-    // 等待回合：敌军AI执行，但路线不变
-    enemyAI();
-    state.turn++;
-    updateUI();
-    showIntel();
-    resetPath();
-    return;
-  }
-
-  // 检查是否经过渡河点
-  const crossed = checkCrossing(path);
-
-  // 检查是否触发佯动
-  const decoyHit = checkDecoy(path);
-  if (decoyHit && lvl.specialAction === 'decoy') {
-    state.decoyTriggered = true;
-    state.enemyAtDecoy = 3;
-  }
-
-  // 检查诱敌
-  const inducementHit = checkInducement(path);
-  if (inducementHit && lvl.specialAction === 'wait') {
-    state.inducement++;
-  }
-
-  // 检查风险
-  const risk = checkRisk(path);
-  state.risk += risk;
-
-  // 检查是否经过佯动点触发
-  if (lvl.specialAction === 'decoy' && decoyHit) {
-    state.decoyTriggered = true;
-  }
-
-  // 检查敌军靠近
-  const last = path[path.length - 1];
-  let caught = false;
-  state.enemies.forEach(e => {
-    const dx = last.x - e.x, dy = last.y - e.y;
-    if (Math.sqrt(dx * dx + dy * dy) < 18) caught = true;
-  });
-
-  // 判定结果
-  if (caught) {
-    showResult(false, 1, lvl.loseMsg[1]);
-    return;
-  }
-
-  if (state.risk > 100) {
-    showResult(false, 1, '风险值过高，行军失败！');
-    return;
-  }
-
-  if (checkWin(path) && crossed) {
-    // 胜利！
-    const stars = calcStars();
-    state.leveled[state.currentLevel] = Math.max(state.leveled[state.currentLevel], stars);
-    if (state.risk === 0) state.zeroRisk = true;
-    if (state.turn < lvl.parTurns) state.fastMove = true;
-    checkAchievements();
-    saveGame();
-    showResult(true, stars, lvl.winMsg);
-    return;
-  }
-
-  if (!crossed && lvl.specialAction !== 'wait') {
-    // 未经过渡口
-    if (checkWin(path)) {
-      showResult(false, 1, '未经过渡口！');
-      return;
-    }
-  }
-
-  // 未到达目标，继续
-  if (state.turn >= lvl.maxTurns) {
-    showResult(false, 1, '回合数用完！');
-    return;
-  }
-
-  // 正常推进
-  state.turn++;
-  state.isDrawing = false;
-  enemyAI();
-  updateUI();
-  showIntel();
-  resetPath();
-}
-
-function checkRisk(path) {
-  let risk = 0;
-  for (const p of path) {
-    state.enemies.forEach(e => {
-      const dx = p.x - e.x, dy = p.y - e.y;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < e.radius) risk += 8;
-    });
-  }
-  return risk;
-}
-
-function resetPath() {
-  const lvl = LEVELS[state.currentLevel];
-  state.path = [{ x: lvl.startNode.x, y: lvl.startNode.y }];
-}
-
-function calcStars() {
-  const lvl = LEVELS[state.currentLevel];
-  let s = 1;
-  if (state.turn <= lvl.parTurns && state.risk <= lvl.maxRisk) s = 2;
-  if (state.turn <= lvl.parTurns - 1 && state.risk <= lvl.maxRisk / 2 &&
-      (lvl.specialAction !== 'decoy' || state.decoyTriggered)) s = 3;
-  return s;
-}
-
-function showResult(win, stars, msg) {
-  const lvl = LEVELS[state.currentLevel];
-  const modal = document.getElementById('resultModal');
-  const titleEl = document.getElementById('resultTitle');
-  const starsEl = document.getElementById('resultStars');
-  const msgEl = document.getElementById('resultMsg');
-  const histEl = document.getElementById('historyCard');
-  const achEl = document.getElementById('resultAchieves');
-  const nextBtn = document.getElementById('btnNext');
-  const retryBtn = document.getElementById('btnRetry');
-
-  titleEl.textContent = win ? '🎉 ' + lvl.title : '💀 行军失败';
-  titleEl.style.color = win ? '#27ae60' : '#e74c3c';
-  starsEl.textContent = win ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars) : '';
-  msgEl.textContent = msg;
-  histEl.innerHTML = `<strong>${lvl.history.title}</strong><br><em>${lvl.history.date}</em><br><br>${lvl.history.content}`;
-  achEl.innerHTML = '';
-
-  if (win) {
-    nextBtn.style.display = state.currentLevel < 3 ? 'inline-block' : 'none';
-    nextBtn.textContent = state.currentLevel < 3 ? '下一关 →' : '返回主页';
-    retryBtn.style.display = 'none';
-
-    // 显示新成就
-    lvl.achievements.forEach(aid => {
-      if (!state.totalAchieves.has(aid)) {
-        state.totalAchieves.add(aid);
-        const d = ALL_ACHIEVES.find(a => a.id === aid);
-        if (d) {
-          const div = document.createElement('div');
-          div.className = 'achieve-item unlocked';
-          div.innerHTML = `<span class="achieve-icon">${d.icon}</span><span>${aid} - ${d.desc}</span>`;
-          div.style.border = '2px solid #ffd700';
-          div.style.background = 'rgba(255,215,0,0.1)';
-          div.style.animation = 'pulse 1s ease';
-          achEl.appendChild(div);
+          if (a.level === b.level && a.level < 9 && !a.merged && !b.merged) {
+            mergePairs.push([a, b]);
+          }
         }
       }
+
+      if (mergePairs.length) {
+        const used = new Set();
+        for (const [a, b] of mergePairs) {
+          if (used.has(a.id) || used.has(b.id)) continue;
+          used.add(a.id);
+          used.add(b.id);
+          mergePieces(a, b);
+        }
+      }
+    }
+
+    function mergePieces(a, b) {
+      a.merged = true;
+      b.merged = true;
+      const level = a.level + 1;
+      const x = (a.x + b.x) / 2;
+      const y = (a.y + b.y) / 2;
+      state.pieces = state.pieces.filter(p => p.id !== a.id && p.id !== b.id);
+      const info = piecesInfo[level];
+      state.pieces.push({
+        id: idSeq++,
+        level,
+        x,
+        y,
+        vx: (a.vx + b.vx) * .35 + rand(-1.2, 1.2),
+        vy: Math.min(-3.2, (a.vy + b.vy) * .25 - 2),
+        r: info.radius,
+        spin: rand(-.05, .05),
+        touched: 18,
+        merged: false
+      });
+      state.risk = Math.max(0, state.risk - level);
+      burst(x, y, level);
+      state.hint = piecesInfo[level].name + " 合成成功。高级单位更重，也更难送到渡口。";
+      updateUi();
+    }
+
+    function burst(x, y, level) {
+      const count = 18 + level * 2;
+      for (let i = 0; i < count; i++) {
+        const ang = rand(0, Math.PI * 2);
+        const speed = rand(1.2, 4.6);
+        state.particles.push({
+          x, y,
+          vx: Math.cos(ang) * speed,
+          vy: Math.sin(ang) * speed,
+          life: rand(24, 44),
+          max: 44,
+          size: rand(2, 5),
+          color: i % 3 === 0 ? "#ffd36a" : (i % 3 === 1 ? "#f24b3c" : "#fff0b8")
+        });
+      }
+    }
+
+    function updateParticles() {
+      for (const pt of state.particles) {
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.vy += .06;
+        pt.vx *= .97;
+        pt.life -= 1;
+      }
+      state.particles = state.particles.filter(pt => pt.life > 0);
+    }
+
+    function updateZones() {
+      const lvl = currentLevel();
+      for (const z of lvl.feints) {
+        if (state.completedFeints[z.id]) continue;
+        const hit = state.pieces.find(p => p.level >= z.need && Math.hypot(p.x - z.x, p.y - z.y) < z.r + p.r * .55);
+        if (hit) {
+          state.completedFeints[z.id] = true;
+          state.risk = Math.max(0, state.risk - 18 - hit.level);
+          state.hint = z.id + " 已完成佯动，敌军判断被扰乱，风险下降。";
+          burst(z.x, z.y, hit.level);
+          updateUi();
+        }
+      }
+
+      for (const z of lvl.ports) {
+        const needsFeints = lvl.feints.length > 0;
+        const feintsDone = lvl.feints.every(f => state.completedFeints[f.id]);
+        const hit = state.pieces.find(p => p.level >= z.need && Math.hypot(p.x - z.x, p.y - z.y) < z.r + p.r * .45);
+        if (hit && (!needsFeints || feintsDone)) {
+          winLevel(hit.level);
+        } else if (hit && needsFeints && !feintsDone) {
+          state.hint = "渡口尚未具备条件：先完成地图上的佯动点。";
+        }
+      }
+    }
+
+    function checkGameOver() {
+      if (state.over || state.won) return;
+      const crowded = state.pieces.some(p => p.y - p.r < TOP_LINE && Math.abs(p.vy) < .45);
+      if (crowded || state.risk >= currentLevel().riskLimit) {
+        state.over = true;
+        state.hint = crowded ? "棋子堆叠越过警戒线，战局失控。" : "风险值过高，敌军完成合围。";
+        updateUi();
+        openModal({
+          title: "战局失利",
+          body: state.hint,
+          badges: ["回合 " + state.round, "风险 " + state.risk, currentLevel().name],
+          history: "复盘建议：优先在宽阔区域合成，避免高级棋子卡在顶部；有佯动点的关卡先完成佯动再抢渡口。",
+          primary: "重开本关",
+          secondary: "关闭",
+          onPrimary: () => newGame(state.levelIndex),
+          onSecondary: closeModal
+        });
+      }
+    }
+
+    function winLevel(pieceLevel) {
+      if (state.won) return;
+      state.won = true;
+      const lvl = currentLevel();
+      const next = state.levelIndex + 1;
+      if (next < levels.length) setBestLevel(Math.max(getBestLevel(), next));
+      saveGame();
+      burst(lvl.ports[0].x, lvl.ports[0].y, pieceLevel);
+      openModal({
+        title: lvl.name + " 通关",
+        body: piecesInfo[pieceLevel].name + " 抵达 " + lvl.targetZone + "，渡河行动成功。",
+        badges: ["用时 " + state.round + " 回合", "剩余风险 " + state.risk, "目标 红" + lvl.target],
+        history: lvl.history,
+        primary: next < levels.length ? "进入下一关" : "重新挑战",
+        secondary: "继续观看",
+        onPrimary: () => newGame(next < levels.length ? next : 0),
+        onSecondary: closeModal
+      });
+    }
+
+    function draw() {
+      ctx.save();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.scale(scale, scale);
+      drawMap();
+      drawZones();
+      drawPieces();
+      drawParticles();
+      drawOverlay();
+      ctx.restore();
+    }
+
+    function drawMap() {
+      const lvl = currentLevel();
+      ctx.fillStyle = "#10170f";
+      ctx.fillRect(0, 0, GAME_W, GAME_H);
+
+      ctx.save();
+      ctx.globalAlpha = .38;
+      for (let y = -30; y < GAME_H; y += 54) {
+        ctx.fillStyle = y % 108 === 0 ? "#26351d" : "#1a2415";
+        ctx.beginPath();
+        ctx.moveTo(0, y + 28);
+        ctx.lineTo(95, y);
+        ctx.lineTo(210, y + 32);
+        ctx.lineTo(330, y + 4);
+        ctx.lineTo(GAME_W, y + 38);
+        ctx.lineTo(GAME_W, y + 66);
+        ctx.lineTo(0, y + 66);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      drawMountains();
+      drawRiver();
+      drawEnemies(lvl.enemy);
+
+      ctx.strokeStyle = "rgba(255,90,75,.6)";
+      ctx.setLineDash([8, 7]);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, TOP_LINE);
+      ctx.lineTo(GAME_W, TOP_LINE);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "rgba(255,210,130,.78)";
+      ctx.font = "12px sans-serif";
+      ctx.fillText("警戒线", 10, TOP_LINE - 8);
+
+      ctx.fillStyle = "rgba(0,0,0,.32)";
+      ctx.fillRect(0, GAME_H - FLOOR_PAD, GAME_W, FLOOR_PAD);
+    }
+
+    function drawMountains() {
+      const ridges = [
+        { y: 160, c: "#28351d", a: .8 },
+        { y: 248, c: "#202b18", a: .9 },
+        { y: 580, c: "#1b2415", a: 1 }
+      ];
+      for (const ridge of ridges) {
+        ctx.globalAlpha = ridge.a;
+        ctx.fillStyle = ridge.c;
+        ctx.beginPath();
+        ctx.moveTo(0, GAME_H);
+        for (let x = 0; x <= GAME_W + 40; x += 42) {
+          const y = ridge.y + Math.sin(x * .045) * 18 + Math.cos(x * .021) * 28;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(GAME_W, GAME_H);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawRiver() {
+      const grad = ctx.createLinearGradient(0, 210, GAME_W, 560);
+      grad.addColorStop(0, "rgba(98,22,20,.96)");
+      grad.addColorStop(.45, "rgba(168,41,32,.92)");
+      grad.addColorStop(1, "rgba(78,17,17,.96)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(0, 302);
+      ctx.bezierCurveTo(110, 258, 142, 358, 246, 326);
+      ctx.bezierCurveTo(348, 294, 365, 372, GAME_W, 334);
+      ctx.lineTo(GAME_W, 438);
+      ctx.bezierCurveTo(292, 478, 255, 408, 148, 442);
+      ctx.bezierCurveTo(68, 468, 48, 394, 0, 430);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(255,188,94,.25)";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(-10, 358);
+      ctx.bezierCurveTo(95, 318, 150, 404, 242, 370);
+      ctx.bezierCurveTo(320, 342, 365, 398, 430, 374);
+      ctx.stroke();
+    }
+
+    function drawEnemies(count) {
+      for (let i = 0; i < count; i++) {
+        const x = 64 + i * 92 + Math.sin(performance.now() * .001 + i) * 5;
+        const y = 174 + (i % 2) * 38;
+        ctx.fillStyle = "rgba(20,20,15,.74)";
+        ctx.strokeStyle = "rgba(255,211,106,.22)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(x - 22, y - 12, 44, 24, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "rgba(255,95,77,.85)";
+        ctx.font = "15px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("敌", x, y + 5);
+      }
+      ctx.textAlign = "start";
+    }
+
+    function drawZones() {
+      const lvl = currentLevel();
+      for (const z of [...lvl.ports, ...lvl.feints]) {
+        const done = state.completedFeints[z.id];
+        const isPort = z.type === "port";
+        const pulse = Math.sin(performance.now() * .004) * 4;
+        ctx.save();
+        ctx.globalAlpha = done ? .42 : 1;
+        ctx.fillStyle = isPort ? "rgba(255,211,106,.13)" : "rgba(120,210,95,.12)";
+        ctx.strokeStyle = isPort ? "rgba(255,211,106,.75)" : "rgba(143,210,95,.75)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(z.x, z.y, z.r + pulse, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = isPort ? "#ffe08c" : "#bff19a";
+        ctx.font = "700 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(z.id, z.x, z.y - z.r - 10);
+        ctx.font = "11px sans-serif";
+        ctx.fillText((isPort ? "需 " : "佯动 ") + piecesInfo[z.need].icon + " 红" + z.need, z.x, z.y + 4);
+        if (done) {
+          ctx.fillStyle = "rgba(143,210,95,.95)";
+          ctx.fillText("已完成", z.x, z.y + 19);
+        }
+        ctx.restore();
+      }
+      ctx.textAlign = "start";
+    }
+
+    function drawPieces() {
+      for (const p of state.pieces) {
+        const info = piecesInfo[p.level];
+        const shine = p.touched > 0 ? .18 : 0;
+        const grad = ctx.createRadialGradient(p.x - p.r * .35, p.y - p.r * .42, p.r * .18, p.x, p.y, p.r);
+        grad.addColorStop(0, "#ff9183");
+        grad.addColorStop(.48, info.color);
+        grad.addColorStop(1, p.level === 9 ? "#5a3e0e" : "#5e1513");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = Math.max(2, p.r * .08);
+        ctx.strokeStyle = p.level >= currentLevel().target ? "rgba(255,232,150,.92)" : "rgba(255,211,106,.45)";
+        ctx.stroke();
+        if (shine) {
+          ctx.fillStyle = "rgba(255,255,255," + shine + ")";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r + 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = "#fff7db";
+        ctx.font = Math.floor(p.r * .82) + "px serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(info.icon, p.x, p.y - 1);
+        ctx.fillStyle = "rgba(255,248,220,.92)";
+        ctx.font = "700 " + Math.max(10, Math.floor(p.r * .32)) + "px sans-serif";
+        ctx.fillText("红" + p.level, p.x, p.y + p.r * .55);
+      }
+      ctx.textAlign = "start";
+      ctx.textBaseline = "alphabetic";
+    }
+
+    function drawParticles() {
+      for (const pt of state.particles) {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.max);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawOverlay() {
+      if (!state.paused) return;
+      ctx.fillStyle = "rgba(0,0,0,.45)";
+      ctx.fillRect(0, 0, GAME_W, GAME_H);
+      ctx.fillStyle = "#ffd36a";
+      ctx.font = "700 34px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("战局暂停", GAME_W / 2, GAME_H / 2);
+      ctx.textAlign = "start";
+    }
+
+    function updateUi() {
+      const lvl = currentLevel();
+      levelNameEl.textContent = lvl.name;
+      objectiveEl.textContent = lvl.objective;
+      roundText.textContent = String(state.round);
+      riskText.textContent = String(state.risk);
+      riskText.style.color = state.risk > lvl.riskLimit * .75 ? "var(--danger)" : "#fff2bd";
+      levelText.textContent = (state.levelIndex + 1) + "/4";
+      nextIcon.textContent = piecesInfo[state.nextLevel].icon;
+      nextName.textContent = piecesInfo[state.nextLevel].name;
+      nextTip.textContent = "下一枚可投放棋子，当前最高随机到红" + lvl.maxDrop + "。";
+      hintText.textContent = state.hint || lvl.objective;
+      document.getElementById("pauseBtn").textContent = state.paused ? "继续" : "暂停";
+    }
+
+    function openModal(opts) {
+      modalTitle.textContent = opts.title;
+      modalBody.textContent = opts.body;
+      modalBadges.innerHTML = "";
+      for (const b of opts.badges) {
+        const span = document.createElement("span");
+        span.className = "badge";
+        span.textContent = b;
+        modalBadges.appendChild(span);
+      }
+      modalHistory.textContent = opts.history;
+      modalPrimary.textContent = opts.primary;
+      modalSecondary.textContent = opts.secondary;
+      modalPrimary.onclick = () => {
+        closeModal();
+        opts.onPrimary();
+      };
+      modalSecondary.onclick = opts.onSecondary || closeModal;
+      modal.classList.add("open");
+    }
+
+    function closeModal() {
+      modal.classList.remove("open");
+      updateUi();
+    }
+
+    function saveGame() {
+      const payload = {
+        state: {
+          levelIndex: state.levelIndex,
+          round: state.round,
+          risk: state.risk,
+          nextLevel: state.nextLevel,
+          pieces: state.pieces.map(p => ({
+            id: p.id, level: p.level, x: p.x, y: p.y, vx: p.vx, vy: p.vy, r: p.r
+          })),
+          completedFeints: state.completedFeints,
+          over: state.over,
+          won: state.won,
+          hint: state.hint
+        },
+        idSeq
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    }
+
+    function loadGame() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const payload = JSON.parse(raw);
+        if (!payload || !payload.state) return false;
+        state = {
+          ...state,
+          ...payload.state,
+          particles: [],
+          paused: false
+        };
+        state.levelIndex = clamp(state.levelIndex, 0, levels.length - 1);
+        state.pieces = (state.pieces || []).map(p => ({
+          ...p,
+          r: piecesInfo[p.level].radius,
+          spin: rand(-.04, .04),
+          touched: 0,
+          merged: false
+        }));
+        idSeq = payload.idSeq || (state.pieces.length + 1);
+        updateUi();
+        return true;
+      } catch (err) {
+        console.warn("存档读取失败", err);
+        return false;
+      }
+    }
+
+    function clearSave() {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(STORAGE_KEY + ".best");
+      newGame(0);
+      state.hint = "存档已清除，从第一关重新开始。";
+      updateUi();
+    }
+
+    function showTip() {
+      const lvl = currentLevel();
+      const missing = lvl.feints.filter(f => !state.completedFeints[f.id]).map(f => f.id);
+      const tip = missing.length
+        ? "提示：先把满足等级的棋子推向 " + missing.join("、") + "，完成佯动可降低风险。"
+        : "提示：不要急着在渡口正上方堆叠。先在低处合成目标棋子，再利用弹跳把它挤入渡口。";
+      state.risk = Math.max(0, state.risk - 6);
+      state.hint = tip + " 分享提示已模拟触发，风险 -6。";
+      updateUi();
+      saveGame();
+    }
+
+    function gameLoop(t) {
+      const dt = Math.min(40, t - lastT);
+      lastT = t;
+      if (!state.paused && !modal.classList.contains("open")) updatePhysics(dt);
+      draw();
+      requestAnimationFrame(gameLoop);
+    }
+
+    canvas.addEventListener("pointerdown", evt => {
+      evt.preventDefault();
+      const p = toGamePoint(evt);
+      dropPiece(p.x);
+      saveGame();
+    }, { passive: false });
+
+    document.getElementById("dropCenterBtn").addEventListener("click", () => {
+      dropPiece(GAME_W / 2);
+      saveGame();
     });
-  }
-  modal.classList.add('active');
-}
-
-function checkAchievements() {
-  ALL_ACHIEVES.forEach(a => {
-    if (a.unlockFn(state) && !state.totalAchieves.has(a.id)) {
-      state.totalAchieves.add(a.id);
-    }
-  });
-}
-
-function showAllAchieves() {
-  const el = document.getElementById('allAchieves');
-  el.innerHTML = '';
-  ALL_ACHIEVES.forEach(a => {
-    const unlocked = state.totalAchieves.has(a.id);
-    const div = document.createElement('div');
-    div.className = 'achieve-item ' + (unlocked ? 'unlocked' : 'locked');
-    div.innerHTML = `<span class="achieve-icon">${unlocked ? a.icon : '🔒'}</span><span>${a.desc}</span>`;
-    el.appendChild(div);
-  });
-  document.getElementById('achieveModal').classList.add('active');
-}
-
-function showIntel() {
-  const lvl = LEVELS[state.currentLevel];
-  const idx = Math.min(state.turn - 1, lvl.intel.length - 1);
-  document.getElementById('intelligence').textContent = '📋 ' + lvl.intel[idx];
-}
-
-function updateUI() {
-  const lvl = LEVELS[state.currentLevel];
-  document.getElementById('levelName').textContent = '第' + '一二三四'[state.currentLevel] + '渡';
-  document.getElementById('turnInfo').textContent = '回合 ' + state.turn + '/' + lvl.maxTurns;
-  document.getElementById('riskInfo').textContent = '⚠️ ' + Math.min(state.risk, 100) + '%';
-  document.getElementById('stars').textContent = '⭐'.repeat(state.leveled[state.currentLevel]);
-
-  // 特殊按钮
-  const specBtn = document.getElementById('btnSpecial');
-  const waitBtn = document.getElementById('btnWait');
-  const confirmBtn = document.getElementById('btnConfirm');
-
-  if (lvl.specialAction === 'decoy') {
-    specBtn.style.display = 'inline-block';
-    specBtn.textContent = lvl.specialActionLabel;
-    specBtn.disabled = state.decoyTriggered;
-    waitBtn.style.display = 'none';
-  } else if (lvl.specialAction === 'wait') {
-    specBtn.style.display = 'none';
-    waitBtn.style.display = 'inline-block';
-    waitBtn.disabled = false;
-  } else if (lvl.specialAction === 'surge') {
-    specBtn.style.display = 'inline-block';
-    specBtn.textContent = lvl.specialActionLabel;
-    specBtn.disabled = state.surgeUsed;
-    waitBtn.style.display = 'none';
-  } else {
-    specBtn.style.display = 'none';
-    waitBtn.style.display = 'none';
-  }
-
-  confirmBtn.disabled = state.path.length < 2 || state.isWaiting;
-}
-
-function startLevel(idx) {
-  state.currentLevel = idx;
-  state.turn = 1;
-  state.risk = 0;
-  state.path = [{ ...LEVELS[idx].startNode }];
-  state.enemies = LEVELS[idx].enemies.map(e => ({ ...e }));
-  state.decoyTriggered = false;
-  state.enemyAtDecoy = 0;
-  state.inducement = 0;
-  state.waitTurns = 0;
-  state.isWaiting = false;
-  state.surgeUsed = false;
-  state.drawPoint = null;
-  state.isDrawing = false;
-
-  document.getElementById('home-screen').style.display = 'none';
-  document.getElementById('game-screen').style.display = 'flex';
-  document.getElementById('resultModal').classList.remove('active');
-
-  resizeCanvas();
-  updateUI();
-  showIntel();
-  requestAnimationFrame(renderLoop);
-}
-
-function goHome() {
-  document.getElementById('home-screen').style.display = 'flex';
-  document.getElementById('game-screen').style.display = 'none';
-  document.getElementById('resultModal').classList.remove('active');
-  document.getElementById('achieveModal').classList.remove('active');
-  renderHome();
-}
-
-// 输入处理
-let lastPointer = null;
-canvas.addEventListener('pointerdown', (e) => {
-  e.preventDefault();
-  const rect = canvas.getBoundingClientRect();
-  const g = toGame(e.clientX - rect.left, e.clientY - rect.top);
-  state.isDrawing = true;
-  state.drawPoint = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-  state.path = [{ ...LEVELS[state.currentLevel].startNode }, g];
-  lastPointer = g;
-});
-
-canvas.addEventListener('pointermove', (e) => {
-  e.preventDefault();
-  if (!state.isDrawing) return;
-  const rect = canvas.getBoundingClientRect();
-  const g = toGame(e.clientX - rect.left, e.clientY - rect.top);
-  state.drawPoint = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-
-  if (lastPointer) {
-    const dx = g.x - lastPointer.x, dy = g.y - lastPointer.y;
-    const dist = Math.sqrt(dx * dx + dy * dy);
-    if (dist > 3) {
-      state.path.push({ x: g.x, y: g.y });
-      lastPointer = g;
-    }
-  }
-});
-
-canvas.addEventListener('pointerup', (e) => {
-  e.preventDefault();
-  state.isDrawing = false;
-  state.drawPoint = null;
-  lastPointer = null;
-  updateUI();
-});
-
-// 按钮事件
-document.getElementById('btnConfirm').addEventListener('click', submitTurn);
-
-document.getElementById('btnSpecial').addEventListener('click', () => {
-  const lvl = LEVELS[state.currentLevel];
-  if (lvl.specialAction === 'decoy' && !state.decoyTriggered) {
-    state.decoyTriggered = true;
-    state.enemyAtDecoy = 3;
-    document.getElementById('intelligence').textContent = '🎭 佯动成功！敌军正在向佯动点移动！';
-    document.getElementById('btnSpecial').disabled = true;
-  } else if (lvl.specialAction === 'surge' && !state.surgeUsed) {
-    state.surgeUsed = true;
-    state.risk += 15;
-    // 急行军：额外移动
-    const lvl2 = LEVELS[state.currentLevel];
-    const player = getPlayerPos();
-    const dirX = player.x < lvl2.targetNode.x ? -1 : 1;
-    const dirY = player.y < lvl2.targetNode.y ? -1 : 1;
-    state.path.push({
-      x: player.x + dirX * 60,
-      y: player.y + dirY * 60
+    document.getElementById("restartBtn").addEventListener("click", () => newGame(state.levelIndex));
+    document.getElementById("saveBtn").addEventListener("click", () => {
+      saveGame();
+      state.hint = "战局已保存到本机 localStorage。";
+      updateUi();
     });
-    document.getElementById('intelligence').textContent = '⚡ 急行军！风险值上升！';
-    document.getElementById('btnSpecial').disabled = true;
-  }
-  updateUI();
-  draw();
-});
+    document.getElementById("clearBtn").addEventListener("click", clearSave);
+    document.getElementById("shareBtn").addEventListener("click", showTip);
+    document.getElementById("pauseBtn").addEventListener("click", () => {
+      state.paused = !state.paused;
+      updateUi();
+    });
 
-document.getElementById('btnWait').addEventListener('click', () => {
-  state.isWaiting = true;
-  document.getElementById('btnWait').disabled = true;
-  document.getElementById('btnConfirm').disabled = true;
-  document.getElementById('intelligence').textContent = '⏸️ 等待一回合...敌军正在移动...';
-  updateUI();
-});
+    window.addEventListener("resize", resize);
 
-document.getElementById('btnNext').addEventListener('click', () => {
-  document.getElementById('resultModal').classList.remove('active');
-  if (state.currentLevel < 3) {
-    startLevel(state.currentLevel + 1);
-  } else {
-    goHome();
-  }
-});
-
-document.getElementById('btnRetry').addEventListener('click', () => {
-  document.getElementById('resultModal').classList.remove('active');
-  startLevel(state.currentLevel);
-});
-
-document.getElementById('achieveBtn').addEventListener('click', showAllAchieves);
-document.getElementById('btnCloseAchieve').addEventListener('click', () => {
-  document.getElementById('achieveModal').classList.remove('active');
-});
-
-// 首页关卡列表
-function renderHome() {
-  const list = document.getElementById('levelList');
-  list.innerHTML = '';
-  LEVELS.forEach((lvl, i) => {
-    const card = document.createElement('div');
-    const unlocked = i === 0 || state.leveled[i - 1] >= 1;
-    card.className = 'level-card' + (unlocked ? '' : ' locked');
-    card.innerHTML = `
-      <h3>${lvl.title}</h3>
-      <p>${lvl.desc}</p>
-      <p class="stars">${'⭐'.repeat(state.leveled[i]) || '🔒'}</p>
-    `;
-    if (unlocked) {
-      card.addEventListener('click', () => startLevel(i));
+    if (typeof CanvasRenderingContext2D !== "undefined" && !CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        this.beginPath();
+        this.moveTo(x + rr, y);
+        this.arcTo(x + w, y, x + w, y + h, rr);
+        this.arcTo(x + w, y + h, x, y + h, rr);
+        this.arcTo(x, y + h, x, y, rr);
+        this.arcTo(x, y, x + w, y, rr);
+        this.closePath();
+      };
     }
-    list.appendChild(card);
-  });
-}
 
-// 渲染循环
-function renderLoop() {
-  draw();
-  requestAnimationFrame(renderLoop);
-}
-
-// 初始化
-loadSave();
-renderHome();
-resizeCanvas();
-renderLoop();
-</script>
+    resize();
+    if (!loadGame()) newGame(getBestLevel());
+    updateUi();
+    requestAnimationFrame(gameLoop);
+  })();
+  </script>
 </body>
 </html>
